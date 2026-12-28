@@ -9,6 +9,55 @@ Released versions are also available as auto-generated notes on the
 
 ## [Unreleased]
 
+### Changed
+- The image's base images are pinned by digest, so a release is built only from
+  bases reviewed in a pull request. Dependabot keeps them current.
+
+## [1.0.4] - 2026-12-22
+
+### Security
+- ephemeractl now edits only a comment written by its own token's account. Before,
+  anyone who could comment on the PR could post one starting with the hidden
+  marker, have the cost written into it, and then change the figure.
+
+### Changed
+- If you change `github-token` to a different account, the next run posts a new
+  comment instead of trying to edit the old account's one.
+
+## [1.0.3] - 2026-12-22
+
+### Fixed
+- **The comment reported the cost of the whole cluster instead of the PR's.** The
+  Action selected the PR with `filterLabels` / `filterNamespaces`, which OpenCost
+  has never supported and silently ignores. It now aggregates by the selector and
+  counts only the PR's own group. **Disregard figures posted by v1.0.0 to v1.0.2.**
+- `idle-mode: include-idle` now adds the PR's share of idle capacity (needs
+  OpenCost v1.112 or newer).
+- An unknown `idle-mode` value is an error instead of silently meaning `used-only`.
+- A comment that only quotes the report is no longer overwritten; ephemeractl
+  edits only a comment that begins with its marker.
+- Errors from OpenCost include its own message, and slow queries get up to 5
+  minutes instead of 30 seconds.
+
+### Changed
+- Each release's `action.yml` runs its own image tag instead of the moving `:v1`,
+  so pinning the action pins the image.
+- Releasing an older version no longer moves `v1` and `latest` backwards.
+- The comment no longer calls the figure a "lower bound": OpenCost's list rates
+  ignore commitment discounts, so it can also read high.
+- The "no cost data" comment links to the troubleshooting guide and covers
+  `namespace-pattern`.
+- Docs: supported OpenCost versions, a fork PR setup that works
+  (`pull_request_target`), several repositories sharing a cluster, and the risk of
+  self-hosted runners on public repositories.
+
+## [1.0.2] - 2026-12-16
+
+### Security
+- The action image is rebuilt with Go 1.27.5, which fixes denial-of-service
+  advisories in the Go standard library's `net/http` and `encoding/json`
+  (GO-2026-6859, GO-2026-7038, GO-2026-7049, GO-2026-7051, GO-2026-7052).
+
 ## [1.0.1] - 2026-10-26
 
 ### Fixed
@@ -53,6 +102,9 @@ Released versions are also available as auto-generated notes on the
 - Distroless nonroot runtime image; multi-arch (amd64/arm64) with SLSA build
   provenance and SBOM attestations published on each release.
 
-[Unreleased]: https://github.com/alexremn/ephemeractl/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/alexremn/ephemeractl/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/alexremn/ephemeractl/compare/v1.0.3...v1.0.4
+[1.0.3]: https://github.com/alexremn/ephemeractl/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/alexremn/ephemeractl/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/alexremn/ephemeractl/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/alexremn/ephemeractl/releases/tag/v1.0.0

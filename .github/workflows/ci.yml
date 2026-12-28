@@ -1,10 +1,15 @@
-# Build, vet, lint, and race-test the Go module on every push to main and on PRs.
+# Build, vet, lint, and race-test the Go module on pull requests. main is not
+# re-tested: a pull request must be up to date with it before it can merge.
 name: CI
 
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A new push to a pull request cancels the run it replaces.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -47,7 +52,7 @@ jobs:
         run: go test -race -coverprofile=coverage.out ./...
 
       - name: Upload coverage
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: coverage.out
@@ -63,3 +68,16 @@ jobs:
           case "$user" in ""|0|root|0:0|root:root) ;; *) echo "::error::image runs as '$user'; Docker actions must run as root"; exit 1 ;; esac
           out=$(docker run --rm ephemeractl:ci 2>&1) || true
           echo "$out" | grep -q 'GITHUB_EVENT_PATH is not set' || { echo "::error::image did not run the binary: $out"; exit 1; }
+
+  # OpenCost ignores query parameters it does not know, so a stub cannot prove
+  # that the query selects the right workloads (v1.0.0-v1.0.2 shipped that bug).
+  real-opencost:
+    name: real OpenCost
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare reported costs with OpenCost's own
+        run: test/e2e/run.sh

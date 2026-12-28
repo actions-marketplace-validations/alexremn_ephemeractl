@@ -4,6 +4,14 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
+    groups:
+      security-minor-patch:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      minor-patch:
+        update-types: [minor, patch]
+    assignees: [alexremn]
     schedule:
       interval: weekly
     commit-message:
@@ -11,13 +19,25 @@ updates:
 
   - package-ecosystem: gomod
     directory: /
+    groups:
+      security-minor-patch:
+        applies-to: security-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
+      minor-patch:
+        update-types: [minor, patch]
+    assignees: [alexremn]
     schedule:
       interval: weekly
     commit-message:
       prefix: build
 
   - package-ecosystem: docker
-    directory: /
+    directories: [/, /test/e2e]
+    assignees: [alexremn]
+    groups:
+      minor-patch:
+        update-types: [minor, patch]
     schedule:
       interval: weekly
     commit-message:
